@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPS Career Discovery</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-slate-50 min-h-screen font-sans text-slate-800">
+
+    <!-- 1. หน้าแรก (Setup) -->
+    <div id="setup-view" class="max-w-md mx-auto bg-white p-8 rounded-3xl shadow-xl mt-10 border border-slate-100">
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-black text-blue-600 mb-2">SPS ค้นหาตัวตน</h1>
+            <p class="text-slate-500 font-medium">ค้นหาอนาคตที่ใช่ในแบบที่เป็นคุณ</p>
+        </div>
+
+        <div class="space-y-5">
+            <div>
+                <label class="block text-sm font-bold text-slate-700 mb-1">ชื่อ-นามสกุล</label>
+                <input type="text" id="user-name" class="w-full p-4 bg-slate-50 border-2 border-transparent focus:border-blue-400 rounded-2xl outline-none transition-all" placeholder="ระบุชื่อของคุณ">
+            </div>
+            
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">ระดับชั้น</label>
+                    <select id="user-level" onchange="checkLevelAndRoom()" class="w-full p-4 bg-slate-50 border-2 border-transparent focus:border-blue-400 rounded-2xl outline-none">
+                        <option value="ม.1">ม.1</option>
+                        <option value="ม.2">ม.2</option>
+                        <option value="ม.3">ม.3</option>
+                        <option value="ม.4">ม.4</option>
+                        <option value="ม.5">ม.5</option>
+                        <option value="ม.6">ม.6</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1">เลขที่ห้อง</label>
+                    <select id="user-room" onchange="checkLevelAndRoom()" class="w-full p-4 bg-slate-50 border-2 border-transparent focus:border-blue-400 rounded-2xl outline-none">
+                        <option value="1">ห้อง 1</option><option value="2">ห้อง 2</option><option value="3">ห้อง 3</option>
+                        <option value="4">ห้อง 4</option><option value="5">ห้อง 5</option><option value="6">ห้อง 6</option>
+                        <option value="7">ห้อง 7</option><option value="8">ห้อง 8</option><option value="9">ห้อง 9</option>
+                        <option value="10">ห้อง 10</option><option value="11">ห้อง 11</option>
+                        <option value="12">ห้อง 12 (สายกีฬา)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div id="track-box" class="hidden animate-fade-in">
+                <label class="block text-sm font-bold text-slate-700 mb-1">สายการเรียน</label>
+                <select id="user-track" class="w-full p-4 bg-slate-50 border-2 border-transparent focus:border-blue-400 rounded-2xl outline-none">
+                    <option value="วิทย์-คณิต">วิทย์-คณิต</option>
+                    <option value="ศิลป์-คำนวณ">ศิลป์-คำนวณ</option>
+                    <option value="ศิลป์-ภาษา">ศิลป์-ภาษา</option>
+                    <option value="ทั่วไป/อื่นๆ">ทั่วไป/อื่นๆ</option>
+                </select>
+            </div>
+
+            <button onclick="startQuiz()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-5 rounded-2xl transition-all shadow-lg hover:shadow-blue-200 mt-4 active:scale-95">
+                เริ่มทำแบบทดสอบ (25 ข้อ)
+            </button>
+        </div>
+    </div>
+
+    <!-- 2. หน้าทำโจทย์ (Quiz) -->
+    <div id="quiz-view" class="max-w-md mx-auto bg-white p-6 rounded-3xl shadow-xl mt-10 hidden">
+        <div class="mb-6">
+            <div class="flex justify-between items-center mb-2">
+                <span id="progress-text" class="text-sm font-black text-blue-600">ข้อที่ 1/25</span>
+                <span id="percent-text" class="text-xs font-bold text-slate-400">0%</span>
+            </div>
+            <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                <div id="progress-bar" class="bg-blue-500 h-full transition-all duration-500 shadow-[0_0_10px_rgba(59,130,246,0.5)]" style="width: 0%"></div>
+            </div>
+        </div>
+        <h2 id="question-text" class="text-xl font-bold text-slate-800 mb-8 min-h-[70px] leading-snug">กำลังเตรียมคำถาม...</h2>
+        <div id="options-container" class="space-y-3 mb-10"></div>
+        <div class="flex gap-4">
+            <button id="back-btn" onclick="goBack()" class="flex-1 py-4 text-slate-400 font-bold hover:text-slate-600 transition">ย้อนกลับ</button>
+            <button id="confirm-btn" onclick="confirmAnswer()" disabled class="flex-[2] bg-yellow-400 hover:bg-yellow-500 disabled:bg-slate-100 disabled:text-slate-300 text-slate-900 font-bold py-4 rounded-2xl transition shadow-md active:scale-95">ยืนยันคำตอบ</button>
+        </div>
+    </div>
+
+    <!-- 3. หน้าสรุปผล (Result) -->
+    <div id="result-view" class="max-w-md mx-auto bg-white p-8 rounded-3xl shadow-2xl mt-10 hidden text-center text-slate-800">
+        <h3 id="result-tag" class="text-blue-500 font-black tracking-widest text-xs uppercase mb-1">YOUR POTENTIAL</h3>
+        <h1 id="result-title" class="text-4xl font-black mb-6">THE RESULT</h1>
+        
+        <div class="mb-8 bg-slate-50 p-4 rounded-2xl">
+            <h4 class="text-xs font-bold text-slate-400 uppercase mb-4 tracking-widest text-left">Career Tendency (%)</h4>
+            <div id="stats-container" class="space-y-3"></div>
+        </div>
+
+        <div class="bg-slate-900 text-white p-5 rounded-2xl mb-8 text-left">
+            <p id="career-path-info" class="font-bold text-blue-400 text-xs mb-1"></p>
+            <p class="text-sm opacity-80" id="result-desc"></p>
+        </div>
+
+        <div class="text-left mb-8">
+            <div class="flex items-center gap-2 mb-4">
+                <div class="w-2 h-6 bg-blue-600 rounded-full"></div>
+                <h4 class="font-black text-slate-800 uppercase text-sm tracking-wider" id="roadmap-title">NEXT STEP ROADMAP</h4>
+            </div>
+            <div id="roadmap-content" class="bg-blue-50 p-5 rounded-2xl border-2 border-blue-100 text-sm text-blue-900 leading-relaxed"></div>
+        </div>
+
+        <div class="text-left">
+            <h4 class="font-black text-slate-400 mb-4 uppercase text-xs tracking-wider">Top Recommended Careers</h4>
+            <ul id="career-list" class="space-y-3"></ul>
+        </div>
+
+        <button onclick="location.reload()" class="w-full mt-12 text-slate-400 hover:text-blue-600 font-bold text-sm transition py-2">ทำแบบทดสอบใหม่อีกครั้ง</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
